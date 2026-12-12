@@ -167,9 +167,163 @@
     }, 1000);
   }
 
+
+  /* ---------- 粒 子 场 ---------- */
+  var fieldCanvas = document.querySelector("[data-field]");
+  var field = null;
+
+  if (fieldCanvas) {
+    field = (function (canvas) {
+      var ctx = canvas.getContext("2d");
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var N = 720;
+      var pts = [];
+      var angle = 0;
+      var tx = 0;
+      var ty = 0;
+      var px = 0;
+      var py = 0;
+      var w = 0;
+      var h = 0;
+      var running = false;
+      var raf = 0;
+
+      for (var i = 0; i < N; i++) {
+        var y = 1 - (i / (N - 1)) * 2;
+        var r = Math.sqrt(Math.max(0, 1 - y * y));
+        var phi = i * 2.399963229728653;
+        pts.push({
+          x: Math.cos(phi) * r,
+          y: y,
+          z: Math.sin(phi) * r,
+          t: Math.random()
+        });
+      }
+
+      function resize() {
+        var rect = canvas.getBoundingClientRect();
+        w = rect.width;
+        h = rect.height;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+
+        var cx = w / 2;
+        var cy = h * 0.5;
+        var scale = Math.min(w, h) * 0.55;
+        var ca = Math.cos(angle);
+        var sa = Math.sin(angle);
+        var angX = 0.42 + ty;
+        var ct = Math.cos(angX);
+        var st = Math.sin(angX);
+
+        ctx.globalCompositeOperation = "lighter";
+
+        for (var i = 0; i < N; i++) {
+          var p = pts[i];
+
+          // 绕 Y 轴旋转
+          var x1 = p.x * ca - p.z * sa;
+          var z1 = p.x * sa + p.z * ca;
+
+          // 轻微的 X 轴倾斜（跟随鼠标）
+          var y1 = p.y * ct - z1 * st;
+          var z2 = p.y * st + z1 * ct;
+
+          var persp = 2.1;
+          var zz = z2 + persp;
+          if (zz < 0.15) continue;
+
+          var k = scale / zz;
+          var sx = cx + (x1 + px) * k;
+          var sy = cy + (y1 + py) * k;
+
+          var size = (1.9 / zz) * (0.55 + p.t * 0.95);
+          var alpha = Math.min(0.95, (1.75 / zz) * 0.8);
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, size, 0, 6.2832);
+
+          if (p.t > 0.86) {
+            ctx.fillStyle = "rgba(187, 140, 255, " + (alpha * 0.95).toFixed(3) + ")";
+          } else if (p.t > 0.62) {
+            ctx.fillStyle = "rgba(122, 162, 255, " + alpha.toFixed(3) + ")";
+          } else {
+            ctx.fillStyle = "rgba(255, 255, 255, " + (alpha * 0.55).toFixed(3) + ")";
+          }
+
+          ctx.fill();
+        }
+
+        ctx.globalCompositeOperation = "source-over";
+      }
+
+      function frame() {
+        if (!running) return;
+        angle += 0.0016;
+        // 鼠标影响的倾角缓慢回中，避免"一甩就飞"
+        tx += (pxx - tx) * 0.045;
+        ty += (pyy - ty) * 0.045;
+        px = tx * 0.22;
+        py = -ty * 0.18;
+        draw();
+        raf = window.requestAnimationFrame(frame);
+      }
+
+      var pxx = 0;
+      var pyy = 0;
+
+      function start() {
+        if (running) return;
+        running = true;
+        raf = window.requestAnimationFrame(frame);
+      }
+
+      function stop() {
+        running = false;
+        if (raf) window.cancelAnimationFrame(raf);
+        raf = 0;
+      }
+
+      resize();
+      window.addEventListener("resize", function () {
+        resize();
+        draw();
+      });
+
+      if (reduce) {
+        draw();
+      } else if ("IntersectionObserver" in window) {
+        var io2 = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) start();
+              else stop();
+            });
+          },
+          { threshold: 0 }
+        );
+        io2.observe(canvas);
+      } else {
+        start();
+      }
+
+      return {
+        pointer: function (nx, ny) {
+          pxx = nx * 0.45;
+          pyy = ny * 0.35;
+        }
+      };
+    })(fieldCanvas);
+  }
+
   /* ---------- 5. 指针倾斜 + 光斑 ---------- */
   var hero = document.querySelector(".hero");
-  var stream = document.querySelector(".stream");
+  var wrap = document.querySelector("[data-stream-wrap]");
   var spot = document.querySelector("[data-spot]");
 
   if (hero && !reduce) {
@@ -184,10 +338,12 @@
 
       if (!raf) {
         raf = window.requestAnimationFrame(function () {
-          if (stream) {
-            stream.style.setProperty("--tx", (mx * 7).toFixed(2) + "deg");
-            stream.style.setProperty("--ty", (-my * 5).toFixed(2) + "deg");
+          if (wrap) {
+            // 灵敏度调低：位移只有 12px，比之前的 26px 收敛一半
+            wrap.style.setProperty("--px", (mx * 12).toFixed(2) + "px");
+            wrap.style.setProperty("--py", (my * 9).toFixed(2) + "px");
           }
+          if (field) field.pointer(mx, my);
           if (spot) {
             spot.style.transform =
               "translate3d(" + (e.clientX - rect.left) + "px," +
@@ -200,10 +356,11 @@
     });
 
     hero.addEventListener("pointerleave", function () {
-      if (stream) {
-        stream.style.setProperty("--tx", "0deg");
-        stream.style.setProperty("--ty", "0deg");
+      if (wrap) {
+        wrap.style.setProperty("--px", "0px");
+        wrap.style.setProperty("--py", "0px");
       }
+      if (field) field.pointer(0, 0);
       if (spot) spot.style.opacity = "0";
     });
   }

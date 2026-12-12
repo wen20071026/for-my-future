@@ -2141,3 +2141,27 @@ html.is-pressing .cursor-ring {
 }
 
 html.is-pressing .cursor-dot { transform-origin: center; }
+
+/* ==========================================================
+   12.0 粒子场：替代原来的图片流
+   ========================================================== */
+.field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0.9;
+}
+
+/* 光斑收敛一点，别再抢戏 */
+.spot {
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(
+    closest-side,
+    rgba(122, 162, 255, 0.10),
+    rgba(187, 140, 255, 0.05) 45%,
+    transparent 72%
+  );
+}
