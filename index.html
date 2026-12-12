@@ -116,6 +116,8 @@
 
   </div>
 
+  <div class="spot" data-spot aria-hidden="true"></div>
+
   <div class="hero-inner">
     <p class="eyebrow reveal" style="--i:0">NYSEC · WEB · FRESHMAN</p>
 
@@ -126,50 +128,26 @@
       白天上课，晚上在 NYSEC 新生队里当一个 Web 手。
     </p>
 
-    <button class="pill reveal" style="--i:3" type="button" data-profile aria-expanded="false" aria-controls="profile">
+    <a class="pill reveal" style="--i:3" href="/about/">
       <img src="/img/avatar.jpg" alt="" />
-      <span class="pill-text">这个人在干嘛</span>
+      <span class="pill-text">认识一下</span>
       <span class="pill-arrow" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </span>
-    </button>
+    </a>
+  </div>
+
+  <div class="hud" aria-hidden="true">
+    <p class="hud-line">
+      <i class="hud-dot"></i>
+      <span data-city>南阳</span>
+      <span class="hud-sep">/</span>
+      <span data-weather>--°</span>
+    </p>
+    <p class="hud-time" data-clock>--:--:--</p>
   </div>
 
   <div class="scroll-hint" aria-hidden="true"><i></i></div>
-</section>
-
-<section class="profile" id="profile">
-  <div class="profile-clip">
-    <div class="profile-card">
-      <div class="profile-top">
-        <img class="profile-avatar" src="/img/avatar.jpg" alt="" />
-        <div>
-          <p class="profile-k">ID</p>
-          <p class="profile-name">一个正在学 Web 的大一新生</p>
-          <p class="profile-sub">写代码的时间不如修环境的时间长</p>
-        </div>
-      </div>
-
-      <dl class="profile-grid">
-        <div><dt>学校</dt><dd>南阳理工学院</dd></div>
-        <div><dt>年级</dt><dd>软件工程 · 大一</dd></div>
-        <div><dt>方向</dt><dd>软件安全与管理</dd></div>
-        <div><dt>战队</dt><dd>NYSEC 新生队 · Web 手</dd></div>
-        <div><dt>手上工具</dt><dd>Burp、浏览器 F12、一点点 Python</dd></div>
-        <div><dt>当前目标</dt><dd>毕业前别把学校服务器搞挂</dd></div>
-      </dl>
-
-      <p class="profile-quote">
-        “打 CTF 最爽的一刻不是拿到 flag，是终于看懂那道题到底在说什么。”
-      </p>
-
-      <div class="profile-links">
-        <a class="link-btn" href="https://github.com/wen20071026" target="_blank" rel="noopener">GitHub</a>
-        <a class="link-btn" href="/atom.xml">RSS</a>
-        <a class="link-btn" href="/about/">完整介绍 →</a>
-      </div>
-    </div>
-  </div>
 </section>
 
 <section class="section">
