@@ -168,7 +168,7 @@
   }
 
 
-  /* ---------- 粒 子 场：可拖动、跟随光标 ---------- */
+  /* ---------- 星场：清晰的小亮星 + 光标附近聚拢 ---------- */
   var fieldCanvas = document.querySelector("[data-field]");
 
   if (fieldCanvas) {
@@ -177,7 +177,7 @@
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var W = 0;
       var H = 0;
-      var parts = [];
+      var stars = [];
       var running = false;
       var raf = 0;
       var clock = 0;
@@ -185,9 +185,11 @@
 
       var ptr = { x: -9999, y: -9999, active: false, down: false };
 
+      var TAU = 6.2832;
+
       function build() {
-        var count = Math.round(Math.min(2800, Math.max(600, (W * H) / 850)));
-        parts = [];
+        var count = Math.round(Math.min(2600, Math.max(520, (W * H) / 900)));
+        stars = [];
 
         var cols = Math.ceil(Math.sqrt((count * W) / Math.max(1, H)));
         var rows = Math.ceil(count / cols);
@@ -196,23 +198,29 @@
 
         for (var i = 0; i < cols; i++) {
           for (var k = 0; k < rows; k++) {
-            if (parts.length >= count) break;
+            if (stars.length >= count) break;
 
-            var hx = (i + 0.5) * cw + (Math.random() - 0.5) * cw * 0.95;
-            var hy = (k + 0.5) * ch + (Math.random() - 0.5) * ch * 0.95;
+            var hx = (i + 0.5) * cw + (Math.random() - 0.5) * cw * 0.9;
+            var hy = (k + 0.5) * ch + (Math.random() - 0.5) * ch * 0.9;
+            var tier = Math.random();
 
-            parts.push({
+            stars.push({
               hx: hx,
               hy: hy,
               x: hx,
               y: hy,
               vx: 0,
               vy: 0,
-              r: 0.5 + Math.pow(Math.random(), 2.2) * 2.2,
-              a: 0.22 + Math.random() * 0.74,
-              hue: 210 + Math.random() * 58,
-              hot: Math.random() > 0.9,
-              ph: Math.random() * 6.283
+              // 半径：最小 0.9px，保证不糊
+              r: 0.9 + Math.pow(Math.random(), 2.1) * 1.8,
+              // 亮度下限拉到 0.55，绝不会有"看不见的星星"
+              a: 0.55 + Math.random() * 0.45,
+              hue: 208 + Math.random() * 60,
+              // 三档星等：普通 / 亮 / 高光
+              hot: tier > 0.94,
+              bright: tier > 0.72 && tier <= 0.94,
+              ph: Math.random() * TAU,
+              tw: 0.8 + Math.random() * 1.6
             });
           }
         }
@@ -221,7 +229,7 @@
       function fit() {
         var rect = canvas.getBoundingClientRect();
         if (rect.width < 40 || rect.height < 40) return false;
-        if (Math.abs(rect.width - W) < 2 && Math.abs(rect.height - H) < 2 && parts.length) return true;
+        if (Math.abs(rect.width - W) < 2 && Math.abs(rect.height - H) < 2 && stars.length) return true;
 
         W = rect.width;
         H = rect.height;
@@ -232,73 +240,91 @@
         return true;
       }
 
+      function drawStar(s, alpha, radius) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, radius, 0, TAU);
+
+        if (s.hot) {
+          ctx.fillStyle = "hsla(" + s.hue.toFixed(0) + ", 100%, 94%, " + alpha + ")";
+        } else if (s.bright) {
+          ctx.fillStyle = "hsla(" + s.hue.toFixed(0) + ", 96%, 82%, " + alpha + ")";
+        } else {
+          ctx.fillStyle = "hsla(" + s.hue.toFixed(0) + ", 90%, 70%, " + alpha + ")";
+        }
+
+        ctx.fill();
+      }
+
       function paintStatic() {
         ctx.clearRect(0, 0, W, H);
-        ctx.globalCompositeOperation = "lighter";
-        for (var n = 0; n < parts.length; n++) {
-          var q = parts[n];
-          ctx.beginPath();
-          ctx.arc(q.hx, q.hy, q.r, 0, 6.2832);
-          ctx.fillStyle =
-            "hsla(" + q.hue.toFixed(0) + ", 90%, 70%, " + (q.a * 0.8).toFixed(3) + ")";
-          ctx.fill();
+        for (var n = 0; n < stars.length; n++) {
+          drawStar(stars[n], stars[n].a.toFixed(2), stars[n].r);
         }
-        ctx.globalCompositeOperation = "source-over";
       }
 
       function step() {
         if (!running) return;
         clock += 0.016;
 
-        var radius = ptr.down ? 320 : 200;
-        var force = ptr.down ? 0.9 : 0.38;
+        // 只影响光标附近，半径很克制
+        var radius = ptr.down ? 175 : 130;
+        var force = ptr.down ? 1.65 : 1.05;
         var r2 = radius * radius;
 
         ctx.clearRect(0, 0, W, H);
-        ctx.globalCompositeOperation = "lighter";
 
-        for (var i = 0; i < parts.length; i++) {
-          var p = parts[i];
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
 
           if (ptr.active) {
-            var dx = ptr.x - p.x;
-            var dy = ptr.y - p.y;
+            var dx = ptr.x - s.x;
+            var dy = ptr.y - s.y;
             var d2 = dx * dx + dy * dy;
 
             if (d2 < r2) {
               var d = Math.sqrt(d2) || 1;
-              var f = (1 - d / radius) * force;
-              p.vx += (dx / d) * f - (dy / d) * f * 0.45;
-              p.vy += (dy / d) * f + (dx / d) * f * 0.45;
+              // 二次衰减：越靠外越弱，所以是"附近被卷进来"，不是"全域被吸走"
+              var fall = Math.pow(1 - d / radius, 1.45);
+              var f = fall * force;
+
+              // 太靠近中心时反推一点，聚成一个星团而不是一个点
+              var push = d < 16 ? -0.55 : 1;
+
+              s.vx += (dx / d) * f * push - (dy / d) * f * 0.32;
+              s.vy += (dy / d) * f * push + (dx / d) * f * 0.32;
+
+              // 聚拢时提亮
+              s.glow = Math.min(1, (s.glow || 0) + fall * 0.18);
             }
           }
 
-          p.vx += (p.hx - p.x) * 0.0055;
-          p.vy += (p.hy - p.y) * 0.0055;
-          p.vx *= 0.935;
-          p.vy *= 0.935;
-          p.x += p.vx;
-          p.y += p.vy;
+          s.glow = (s.glow || 0) * 0.94;
 
-          var floatY = Math.sin(clock * 0.6 + p.ph) * 0.35;
-          var speed = Math.min(1, (Math.abs(p.vx) + Math.abs(p.vy)) * 0.16);
-          var alpha = Math.min(1, p.a * (0.78 + speed * 0.9));
+          // 回位
+          s.vx += (s.hx - s.x) * 0.0042;
+          s.vy += (s.hy - s.y) * 0.0042;
+          s.vx *= 0.93;
+          s.vy *= 0.93;
+          s.x += s.vx;
+          s.y += s.vy;
 
-          ctx.beginPath();
-          ctx.arc(p.x, p.y + floatY, p.r * (1 + speed * 0.35), 0, 6.2832);
+          // 闪烁：幅度小，但不会低于亮度下限
+          var tw = 0.88 + Math.sin(clock * s.tw + s.ph) * 0.12;
+          var alpha = Math.min(1, s.a * tw + s.glow * 0.35);
+          var radiusPx = s.r * (1 + s.glow * 0.35);
 
-          if (p.hot) {
+          drawStar(s, alpha.toFixed(3), radiusPx);
+
+          // 高光星带一圈很小的光晕（仍然很实，不糊）
+          if (s.hot) {
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, radiusPx * 2.6, 0, TAU);
             ctx.fillStyle =
-              "hsla(" + p.hue.toFixed(0) + ", 100%, 84%, " + alpha.toFixed(3) + ")";
-          } else {
-            ctx.fillStyle =
-              "hsla(" + p.hue.toFixed(0) + ", 90%, " + (62 + speed * 16).toFixed(0) + "%, " + alpha.toFixed(3) + ")";
+              "hsla(" + s.hue.toFixed(0) + ", 100%, 88%, " + (0.1 + s.glow * 0.12).toFixed(3) + ")";
+            ctx.fill();
           }
-
-          ctx.fill();
         }
 
-        ctx.globalCompositeOperation = "source-over";
         raf = window.requestAnimationFrame(step);
       }
 
@@ -326,7 +352,6 @@
         start();
       }
 
-      // 尺寸会变的场景（字体加载、窗口缩放、手机转屏）全部重建
       if ("ResizeObserver" in window) {
         new ResizeObserver(function () {
           if (fit() && !running && !reduce) start();
@@ -370,7 +395,6 @@
         ptr.active = false;
       });
 
-      // 滚出视口就停，回来再开
       if ("IntersectionObserver" in window) {
         new IntersectionObserver(
           function (entries) {
