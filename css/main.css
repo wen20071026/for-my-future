@@ -1286,7 +1286,11 @@ img { max-width: 100%; }
 /* ==========================================================
    3.0 关于页：长胶囊信息条 + 逐条罗列动效
    ========================================================== */
-:root { --spring: cubic-bezier(0.16, 1.03, 0.3, 1); }
+:root {
+  --spring: cubic-bezier(0.16, 1.03, 0.3, 1);
+  --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+}
 
 .me-name em {
   font-style: normal;
@@ -1481,16 +1485,16 @@ img { max-width: 100%; }
 .post-head h1,
 .section-head h2,
 .me-block h2 {
-  font-family: "LXGW WenKai", var(--sans);
+  font-family: var(--sans);
 }
 
 .hero h1 {
   font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1.08;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
 }
 
-.me-name { font-weight: 700; letter-spacing: 0.01em; }
+.me-name { font-weight: 700; letter-spacing: -0.03em; }
 
 /* 不在视口里就停掉图流，滚动不再掉帧 */
 .hero.offstage .pane { animation-play-state: paused; }
@@ -1530,3 +1534,7 @@ img { max-width: 100%; }
 @media (max-width: 720px) {
   .pane:nth-child(n + 7) { display: none; }
 }
+
+/* 中文断行更自然 */
+.me-line, .hero-caption, .post-card-desc { text-wrap: pretty; }
+.hero h1, .me-name { text-wrap: balance; }
