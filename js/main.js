@@ -243,4 +243,63 @@
     );
     heroIO.observe(heroBox);
   }
+
+  /* ---------- 8. 阅读进度 + 目录高亮 ---------- */
+  var content = document.getElementById("post-content");
+  if (content) {
+    var bar = document.createElement("div");
+    bar.className = "read-progress";
+    document.body.appendChild(bar);
+
+    var ticking = false;
+    var paint = function () {
+      var rect = content.getBoundingClientRect();
+      var total = rect.height - window.innerHeight * 0.4;
+      var passed = -rect.top + 80;
+      var ratio = total > 0 ? passed / total : 0;
+      ratio = Math.max(0, Math.min(1, ratio));
+      bar.style.width = (ratio * 100).toFixed(2) + "%";
+      ticking = false;
+    };
+
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(paint);
+        }
+      },
+      { passive: true }
+    );
+    paint();
+
+    var links = document.querySelectorAll(".toc a");
+    if (links.length && "IntersectionObserver" in window) {
+      var map = {};
+      Array.prototype.forEach.call(links, function (a) {
+        var id = decodeURIComponent((a.getAttribute("href") || "").slice(1));
+        if (id) map[id] = a;
+      });
+
+      var heads = content.querySelectorAll("h2, h3");
+      var spy = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            Array.prototype.forEach.call(links, function (a) {
+              a.classList.remove("active");
+            });
+            var hit = map[entry.target.id];
+            if (hit) hit.classList.add("active");
+          });
+        },
+        { rootMargin: "-90px 0px -70% 0px", threshold: 0 }
+      );
+
+      Array.prototype.forEach.call(heads, function (h) {
+        if (h.id && map[h.id]) spy.observe(h);
+      });
+    }
+  }
 })();
