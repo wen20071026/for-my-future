@@ -168,7 +168,7 @@
   }
 
 
-  /* ---------- 粒 子 场 ---------- */
+  /* ---------- 粒 子 场：可拖动、跟随光标 ---------- */
   var fieldCanvas = document.querySelector("[data-field]");
   var field = null;
 
@@ -176,111 +176,127 @@
     field = (function (canvas) {
       var ctx = canvas.getContext("2d");
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var N = 720;
-      var pts = [];
-      var angle = 0;
-      var tx = 0;
-      var ty = 0;
-      var px = 0;
-      var py = 0;
-      var w = 0;
-      var h = 0;
+      var W = 0;
+      var H = 0;
+      var parts = [];
       var running = false;
       var raf = 0;
+      var clock = 0;
 
-      for (var i = 0; i < N; i++) {
-        var y = 1 - (i / (N - 1)) * 2;
-        var r = Math.sqrt(Math.max(0, 1 - y * y));
-        var phi = i * 2.399963229728653;
-        pts.push({
-          x: Math.cos(phi) * r,
-          y: y,
-          z: Math.sin(phi) * r,
-          t: Math.random()
-        });
+      var ptr = { x: -9999, y: -9999, active: false, down: false };
+
+      function build() {
+        // 粒子数量跟面积走，上限 2400，下限 600
+        var count = Math.round(Math.min(2800, Math.max(600, (W * H) / 850)));
+        parts = [];
+
+        var cols = Math.ceil(Math.sqrt((count * W) / H));
+        var rows = Math.ceil(count / cols);
+        var cw = W / cols;
+        var ch = H / rows;
+
+        for (var i = 0; i < cols; i++) {
+          for (var k = 0; k < rows; k++) {
+            if (parts.length >= count) break;
+
+            var hx = (i + 0.5) * cw + (Math.random() - 0.5) * cw * 0.95;
+            var hy = (k + 0.5) * ch + (Math.random() - 0.5) * ch * 0.95;
+            var t = Math.random();
+
+            parts.push({
+              hx: hx,
+              hy: hy,
+              x: hx,
+              y: hy,
+              vx: 0,
+              vy: 0,
+              // 大小：多数是小点，少数是大点，拉开层次
+              r: 0.45 + Math.pow(Math.random(), 2.4) * 2.1,
+              // 透明度：0.16 ~ 0.95，亮度不一
+              a: 0.16 + Math.random() * 0.8,
+              // 色相：蓝 212 → 紫 268
+              hue: 212 + t * 56,
+              // 少数粒子更亮，当"高光"
+              hot: Math.random() > 0.93,
+              // 每个粒子自己的呼吸相位，不用鼠标也活着
+              ph: Math.random() * 6.283
+            });
+          }
+        }
       }
 
       function resize() {
         var rect = canvas.getBoundingClientRect();
-        w = rect.width;
-        h = rect.height;
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
+        W = rect.width;
+        H = rect.height;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        build();
       }
 
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
+      function step() {
+        clock += 0.016;
 
-        var cx = w / 2;
-        var cy = h * 0.5;
-        var scale = Math.min(w, h) * 0.55;
-        var ca = Math.cos(angle);
-        var sa = Math.sin(angle);
-        var angX = 0.42 + ty;
-        var ct = Math.cos(angX);
-        var st = Math.sin(angX);
+        var radius = ptr.down ? 320 : 200;
+        var force = ptr.down ? 0.85 : 0.34;
+        var r2 = radius * radius;
 
+        ctx.clearRect(0, 0, W, H);
         ctx.globalCompositeOperation = "lighter";
 
-        for (var i = 0; i < N; i++) {
-          var p = pts[i];
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i];
 
-          // 绕 Y 轴旋转
-          var x1 = p.x * ca - p.z * sa;
-          var z1 = p.x * sa + p.z * ca;
+          if (ptr.active) {
+            var dx = ptr.x - p.x;
+            var dy = ptr.y - p.y;
+            var d2 = dx * dx + dy * dy;
 
-          // 轻微的 X 轴倾斜（跟随鼠标）
-          var y1 = p.y * ct - z1 * st;
-          var z2 = p.y * st + z1 * ct;
+            if (d2 < r2) {
+              var d = Math.sqrt(d2) || 1;
+              var f = (1 - d / radius) * force;
+              // 向心 + 一点点切向，做出"被卷进去"的感觉
+              p.vx += (dx / d) * f - (dy / d) * f * 0.45;
+              p.vy += (dy / d) * f + (dx / d) * f * 0.45;
+            }
+          }
 
-          var persp = 2.1;
-          var zz = z2 + persp;
-          if (zz < 0.15) continue;
+          // 回位弹簧
+          p.vx += (p.hx - p.x) * 0.0055;
+          p.vy += (p.hy - p.y) * 0.0055;
 
-          var k = scale / zz;
-          var sx = cx + (x1 + px) * k;
-          var sy = cy + (y1 + py) * k;
+          p.vx *= 0.935;
+          p.vy *= 0.935;
+          p.x += p.vx;
+          p.y += p.vy;
 
-          var size = (1.9 / zz) * (0.55 + p.t * 0.95);
-          var alpha = Math.min(0.95, (1.75 / zz) * 0.8);
+          // 静止时的轻微漂浮
+          var floatY = Math.sin(clock * 0.6 + p.ph) * 0.35;
+
+          var speed = Math.min(1, (Math.abs(p.vx) + Math.abs(p.vy)) * 0.16);
+          var alpha = Math.min(1, p.a * (0.72 + speed * 0.9));
 
           ctx.beginPath();
-          ctx.arc(sx, sy, size, 0, 6.2832);
+          ctx.arc(p.x, p.y + floatY, p.r * (1 + speed * 0.35), 0, 6.2832);
 
-          if (p.t > 0.86) {
-            ctx.fillStyle = "rgba(187, 140, 255, " + (alpha * 0.95).toFixed(3) + ")";
-          } else if (p.t > 0.62) {
-            ctx.fillStyle = "rgba(122, 162, 255, " + alpha.toFixed(3) + ")";
+          if (p.hot) {
+            ctx.fillStyle = "hsla(" + p.hue.toFixed(0) + ", 100%, 82%, " + alpha.toFixed(3) + ")";
           } else {
-            ctx.fillStyle = "rgba(255, 255, 255, " + (alpha * 0.55).toFixed(3) + ")";
+            ctx.fillStyle = "hsla(" + p.hue.toFixed(0) + ", 88%, " + (58 + speed * 18).toFixed(0) + "%, " + alpha.toFixed(3) + ")";
           }
 
           ctx.fill();
         }
 
         ctx.globalCompositeOperation = "source-over";
+        raf = window.requestAnimationFrame(step);
       }
-
-      function frame() {
-        if (!running) return;
-        angle += 0.0016;
-        // 鼠标影响的倾角缓慢回中，避免"一甩就飞"
-        tx += (pxx - tx) * 0.045;
-        ty += (pyy - ty) * 0.045;
-        px = tx * 0.22;
-        py = -ty * 0.18;
-        draw();
-        raf = window.requestAnimationFrame(frame);
-      }
-
-      var pxx = 0;
-      var pyy = 0;
 
       function start() {
         if (running) return;
         running = true;
-        raf = window.requestAnimationFrame(frame);
+        raf = window.requestAnimationFrame(step);
       }
 
       function stop() {
@@ -292,32 +308,70 @@
       resize();
       window.addEventListener("resize", function () {
         resize();
-        draw();
+      });
+
+      // 指针：进入才生效，离开就松手回位
+      window.addEventListener(
+        "pointermove",
+        function (e) {
+          var rect = canvas.getBoundingClientRect();
+          var x = e.clientX - rect.left;
+          var y = e.clientY - rect.top;
+          if (x < -40 || y < -40 || x > rect.width + 40 || y > rect.height + 40) {
+            ptr.active = false;
+            return;
+          }
+          ptr.x = x;
+          ptr.y = y;
+          ptr.active = true;
+        },
+        { passive: true }
+      );
+
+      window.addEventListener("pointerdown", function () {
+        ptr.down = true;
+      });
+
+      window.addEventListener("pointerup", function () {
+        ptr.down = false;
+      });
+
+      window.addEventListener("pointercancel", function () {
+        ptr.down = false;
+      });
+
+      document.addEventListener("pointerleave", function () {
+        ptr.active = false;
       });
 
       if (reduce) {
-        draw();
+        // 不做动画，画一帧静态的
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "lighter";
+        for (var n = 0; n < parts.length; n++) {
+          var q = parts[n];
+          ctx.beginPath();
+          ctx.arc(q.hx, q.hy, q.r, 0, 6.2832);
+          ctx.fillStyle = "hsla(" + q.hue.toFixed(0) + ", 88%, 68%, " + (q.a * 0.7).toFixed(3) + ")";
+          ctx.fill();
+        }
+        ctx.globalCompositeOperation = "source-over";
       } else if ("IntersectionObserver" in window) {
-        var io2 = new IntersectionObserver(
+        var fio = new IntersectionObserver(
           function (entries) {
-            entries.forEach(function (e) {
-              if (e.isIntersecting) start();
+            entries.forEach(function (en) {
+              if (en.isIntersecting) start();
               else stop();
             });
           },
           { threshold: 0 }
         );
-        io2.observe(canvas);
+        fio.observe(canvas);
       } else {
         start();
       }
 
-      return {
-        pointer: function (nx, ny) {
-          pxx = nx * 0.45;
-          pyy = ny * 0.35;
-        }
-      };
+      return {};
     })(fieldCanvas);
   }
 
@@ -343,7 +397,6 @@
             wrap.style.setProperty("--px", (mx * 12).toFixed(2) + "px");
             wrap.style.setProperty("--py", (my * 9).toFixed(2) + "px");
           }
-          if (field) field.pointer(mx, my);
           if (spot) {
             spot.style.transform =
               "translate3d(" + (e.clientX - rect.left) + "px," +
@@ -360,7 +413,6 @@
         wrap.style.setProperty("--px", "0px");
         wrap.style.setProperty("--py", "0px");
       }
-      if (field) field.pointer(0, 0);
       if (spot) spot.style.opacity = "0";
     });
   }
