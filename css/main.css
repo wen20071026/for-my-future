@@ -2165,3 +2165,45 @@ html.is-pressing .cursor-dot { transform-origin: center; }
     transparent 72%
   );
 }
+
+/* ==========================================================
+   13.0 无粒子版：背景只剩静态极光
+   光标不再影响背景（没有 canvas、没有视差、没有光斑）
+   ========================================================== */
+
+.hero {
+  min-height: calc(100svh - 66px);
+}
+
+/* 中心的极光加强一点，代替原来的星场 */
+.hero::before {
+  width: min(1100px, 96vw);
+  height: min(680px, 66vh);
+  background:
+    radial-gradient(closest-side, rgba(122, 162, 255, 0.20), transparent 70%),
+    radial-gradient(closest-side at 68% 62%, rgba(187, 140, 255, 0.16), transparent 72%);
+  filter: blur(24px);
+  opacity: 0.95;
+}
+
+/* 去掉压暗遮罩里的"中心黑洞"，只保留上下渐隐 */
+.hero::after {
+  background:
+    linear-gradient(180deg, rgba(6, 8, 15, 0.55) 0%, transparent 26%, rgba(6, 8, 15, 0.9) 100%);
+}
+
+/* 加一层很淡的细网格，让纯色底有质感但不吵 */
+.hero .hero-inner::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(closest-side at 50% 45%, #000 20%, transparent 78%);
+  -webkit-mask-image: radial-gradient(closest-side at 50% 45%, #000 20%, transparent 78%);
+}
