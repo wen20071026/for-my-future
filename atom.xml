@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <author>
+    <name>wen20071026</name>
+  </author>
+  <generator uri="https://hexo.io/">Hexo</generator>
+  <id>https://wen20071026.github.io/</id>
+  <link href="https://wen20071026.github.io/" rel="alternate"/>
+  <link href="https://wen20071026.github.io/atom.xml" rel="self"/>
+  <rights>All rights reserved 2026, wen20071026</rights>
+  <subtitle>记录学习、折腾与生活的角落</subtitle>
+  <title>我的博客</title>
+  <updated>2026-12-12T06:53:12.353Z</updated>
+  <entry>
+    <author>
+      <name>wen20071026</name>
+    </author>
+    <category term="折腾记录" scheme="https://wen20071026.github.io/categories/%E6%8A%98%E8%85%BE%E8%AE%B0%E5%BD%95/"/>
+    <category term="Hexo" scheme="https://wen20071026.github.io/tags/Hexo/"/>
+    <category term="Butterfly" scheme="https://wen20071026.github.io/tags/Butterfly/"/>
+    <category term="博客" scheme="https://wen20071026.github.io/tags/%E5%8D%9A%E5%AE%A2/"/>
+    <content>
+      <![CDATA[<h2 id="先说结论"><a href="#先说结论" class="headerlink" title="先说结论"></a>先说结论</h2><p>这个博客终于能打开了。</p><p>从最开始 <code>hexo d</code> 报 <code>Deployer not found: git</code>，到中间换过 Zeabur、EdgeOne、Cloudflare，最后落在 <strong>GitHub Pages</strong> 上，折腾了整整三天。</p><p>现在它长这样：</p><ul><li>生成器：<strong>Hexo 8</strong></li><li>主题：<strong>Butterfly</strong></li><li>托管：<strong>GitHub Pages</strong></li><li>备份：<strong>Cloudflare Pages</strong></li></ul><h2 id="为什么是静态博客"><a href="#为什么是静态博客" class="headerlink" title="为什么是静态博客"></a>为什么是静态博客</h2><p>静态博客的好处，用过一次就回不去了：</p><table><thead><tr><th>对比项</th><th>静态博客</th><th>动态博客</th></tr></thead><tbody><tr><td>服务器成本</td><td>0 元</td><td>每月几十到上百</td></tr><tr><td>会不会挂</td><td>几乎不会</td><td>数据库崩了就挂</td></tr><tr><td>打开速度</td><td>极快（纯 HTML）</td><td>要等后端渲染</td></tr><tr><td>被攻击面</td><td>几乎没有</td><td>有后台，需要防注入</td></tr></tbody></table><blockquote><p>一张印好的海报，比一家需要人值班的店，省心太多。</p></blockquote><h2 id="以后写什么"><a href="#以后写什么" class="headerlink" title="以后写什么"></a>以后写什么</h2><ol><li>学习笔记 —— 主要是网络安全和 CTF</li><li>折腾记录 —— 踩过的坑，以及怎么爬出来</li><li>偶尔的胡思乱想</li></ol><h2 id="一个代码块示例"><a href="#一个代码块示例" class="headerlink" title="一个代码块示例"></a>一个代码块示例</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 每次发布就这一条命令</span></span><br><span class="line">hexo clean &amp;&amp; hexo g &amp;&amp; hexo d</span><br></pre></td></tr></table></figure><hr><p>慢慢来，比较快。</p>]]>
+    </content>
+    <id>https://wen20071026.github.io/2026/12/12/hello-butterfly/</id>
+    <link href="https://wen20071026.github.io/2026/12/12/hello-butterfly/"/>
+    <published>2026-12-12T07:00:00.000Z</published>
+    <summary>这个博客是怎么从零搭起来的，以及我打算在这里写些什么。</summary>
+    <title>你好，世界</title>
+    <updated>2026-12-12T06:53:12.353Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>wen20071026</name>
+    </author>
+    <content>
+      <![CDATA[<p>Welcome to <a href="https://hexo.io/">Hexo</a>! This is your very first post. Check <a href="https://hexo.io/docs/">documentation</a> for more info. If you get any problems when using Hexo, you can find the answer in <a href="https://hexo.io/docs/troubleshooting.html">troubleshooting</a> or you can ask me on <a href="https://github.com/hexojs/hexo/issues">GitHub</a>.</p><h2 id="Quick-Start"><a href="#Quick-Start" class="headerlink" title="Quick Start"></a>Quick Start</h2><h3 id="Create-a-new-post"><a href="#Create-a-new-post" class="headerlink" title="Create a new post"></a>Create a new post</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo new <span class="string">&quot;My New Post&quot;</span></span><br></pre></td></tr></table></figure><p>More info: <a href="https://hexo.io/docs/writing.html">Writing</a></p><h3 id="Run-server"><a href="#Run-server" class="headerlink" title="Run server"></a>Run server</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo server</span><br></pre></td></tr></table></figure><p>More info: <a href="https://hexo.io/docs/server.html">Server</a></p><h3 id="Generate-static-files"><a href="#Generate-static-files" class="headerlink" title="Generate static files"></a>Generate static files</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo generate</span><br></pre></td></tr></table></figure><p>More info: <a href="https://hexo.io/docs/generating.html">Generating</a></p><h3 id="Deploy-to-remote-sites"><a href="#Deploy-to-remote-sites" class="headerlink" title="Deploy to remote sites"></a>Deploy to remote sites</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ hexo deploy</span><br></pre></td></tr></table></figure><p>More info: <a href="https://hexo.io/docs/one-command-deployment.html">Deployment</a></p>]]>
+    </content>
+    <id>https://wen20071026.github.io/2026/12/11/hello-world/</id>
+    <link href="https://wen20071026.github.io/2026/12/11/hello-world/"/>
+    <published>2026-12-11T04:15:07.455Z</published>
+    <summary>
+      <![CDATA[<p>Welcome to <a href="https://hexo.io/">Hexo</a>! This is your very first post. Check <a href="https://hexo.io/docs/">documentation</a> for]]>
+    </summary>
+    <title>Hello World</title>
+    <updated>2026-12-11T04:15:07.456Z</updated>
+  </entry>
+</feed>
