@@ -1,0 +1,104 @@
+/* ============================================
+   自定义样式 · 覆盖 Butterfly 默认外观
+   改这里 → hexo clean && hexo g && hexo d
+   ============================================ */
+
+/* ---------- 字体：优先系统中文黑体 ---------- */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 正文排版：行高和字号是"高级感"的第一来源 ---------- */
+#article-container {
+  font-size: 16.5px;
+  line-height: 1.9;
+  letter-spacing: 0.2px;
+}
+
+/* 二级标题换成左侧色条，比默认的下划线干净 */
+#article-container h2 {
+  border-bottom: none;
+  padding-left: 12px;
+  border-left: 4px solid #49b1f5;
+  margin-top: 2em;
+}
+
+#article-container h1,
+#article-container h3 {
+  letter-spacing: 0.5px;
+}
+
+/* ---------- 首页卡片：圆角 + 悬停上浮 ---------- */
+#recent-posts > .recent-post-item,
+.card-widget {
+  border-radius: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+#recent-posts > .recent-post-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+}
+
+/* ---------- 首页大标题：加粗 + 字距 + 投影 ---------- */
+#site-title {
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+#site-subtitle {
+  letter-spacing: 1px;
+  opacity: 0.92;
+}
+
+/* ---------- 正文图片：圆角 + 轻微投影 ---------- */
+#article-container img {
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  margin: 1.2em auto;
+}
+
+/* ---------- 代码块 ---------- */
+figure.highlight {
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- 引用块 ---------- */
+blockquote {
+  border-left: 3px solid #49b1f5;
+  background: rgba(73, 177, 245, 0.06);
+  border-radius: 0 10px 10px 0;
+  padding: 0.8em 1em;
+}
+
+/* ---------- 滚动条 ---------- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.32);
+}
+
+/* ---------- 深色模式补丁 ---------- */
+[data-theme="dark"] #recent-posts > .recent-post-item,
+[data-theme="dark"] .card-widget {
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] blockquote {
+  background: rgba(255, 255, 255, 0.05);
+}
