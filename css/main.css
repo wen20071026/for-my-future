@@ -1538,3 +1538,154 @@ img { max-width: 100%; }
 /* 中文断行更自然 */
 .me-line, .hero-caption, .post-card-desc { text-wrap: pretty; }
 .hero h1, .me-name { text-wrap: balance; }
+
+/* ==========================================================
+   HOVER-ONLY-ENTER
+   进场用 0.45s 缓动，离场 0.12s 立刻归位。
+   这样光标从上一条移到下一条时，上一条不会还在回弹——
+   同一时刻只有一个元素在动。
+   ========================================================== */
+
+/* 长胶囊行 */
+.me-row {
+  transition:
+    border-color 0.12s ease-out,
+    transform 0.12s ease-out,
+    background 0.12s ease-out;
+}
+
+.me-row:hover {
+  transition:
+    border-color 0.45s var(--ease),
+    transform 0.45s var(--ease),
+    background 0.45s var(--ease);
+}
+
+/* 扫光：离场直接复位，不让光倒着扫回去 */
+.me-row::after { transition: none; }
+.me-row:hover::after { transition: transform 0.9s var(--ease); }
+
+/* 编号球 */
+.me-idx {
+  transition:
+    color 0.12s ease-out,
+    background 0.12s ease-out,
+    border-color 0.12s ease-out,
+    transform 0.12s ease-out;
+}
+
+.me-row:hover .me-idx {
+  transition:
+    color 0.4s var(--ease),
+    background 0.4s var(--ease),
+    border-color 0.4s var(--ease),
+    transform 0.4s var(--ease);
+}
+
+/* 文章卡片 */
+.post-card {
+  transition:
+    transform 0.12s ease-out,
+    border-color 0.12s ease-out,
+    background 0.12s ease-out,
+    box-shadow 0.12s ease-out;
+}
+
+.post-card:hover {
+  transition:
+    transform 0.45s var(--ease),
+    border-color 0.45s var(--ease),
+    background 0.45s var(--ease),
+    box-shadow 0.45s var(--ease);
+}
+
+.post-card-arrow {
+  transition:
+    transform 0.12s ease-out,
+    background 0.12s ease-out,
+    color 0.12s ease-out,
+    border-color 0.12s ease-out;
+}
+
+.post-card:hover .post-card-arrow {
+  transition:
+    transform 0.45s var(--ease),
+    background 0.45s var(--ease),
+    color 0.45s var(--ease),
+    border-color 0.45s var(--ease);
+}
+
+/* 顶部胶囊导航 */
+.capsule-item {
+  transition:
+    color 0.12s ease-out,
+    background 0.12s ease-out;
+}
+
+.capsule-item:hover {
+  transition:
+    color 0.28s var(--ease),
+    background 0.28s var(--ease);
+}
+
+/* 头像胶囊按钮 */
+.pill {
+  transition:
+    transform 0.12s ease-out,
+    background 0.12s ease-out,
+    border-color 0.12s ease-out,
+    box-shadow 0.12s ease-out;
+}
+
+.pill:hover {
+  transition:
+    transform 0.45s var(--ease),
+    background 0.45s var(--ease),
+    border-color 0.45s var(--ease),
+    box-shadow 0.45s var(--ease);
+}
+
+.pill-arrow { transition: transform 0.12s ease-out, background 0.12s ease-out; }
+.pill:hover .pill-arrow { transition: transform 0.4s var(--ease), background 0.4s ease-out; }
+
+/* 分类卡片 / 小链接 */
+.card a,
+.link-btn {
+  transition:
+    border-color 0.12s ease-out,
+    background 0.12s ease-out,
+    color 0.12s ease-out,
+    transform 0.12s ease-out;
+}
+
+.card a:hover,
+.link-btn:hover {
+  transition:
+    border-color 0.4s var(--ease),
+    background 0.4s var(--ease),
+    color 0.4s var(--ease),
+    transform 0.4s var(--ease);
+}
+
+/* 上下篇 */
+.post-nav a {
+  transition:
+    border-color 0.12s ease-out,
+    background 0.12s ease-out,
+    transform 0.12s ease-out;
+}
+
+.post-nav a:hover {
+  transition:
+    border-color 0.4s var(--ease),
+    background 0.4s var(--ease),
+    transform 0.4s var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .me-row, .me-row:hover, .post-card, .post-card:hover,
+  .pill, .pill:hover, .card a, .card a:hover, .link-btn, .link-btn:hover {
+    transition: none;
+  }
+  .me-row::after, .me-row:hover::after { transition: none; }
+}
