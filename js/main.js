@@ -19,6 +19,7 @@
 
     var paintBtn = function () {
       document.body.classList.toggle("frozen", frozen);
+      window.dispatchEvent(new CustomEvent("tty:frozen", { detail: frozen }));
       freezeBtn.setAttribute("aria-pressed", frozen ? "true" : "false");
       var label = frozen ? "继续首屏动效" : "暂停首屏动效";
       freezeBtn.setAttribute("aria-label", label);
@@ -260,6 +261,7 @@
       function step() {
         if (!running) return;
         clock += 0.016;
+        try {
 
         // 光标平滑跟随 + 影响权重渐变
         if (ptr.active) {
@@ -338,7 +340,12 @@
           }
         }
 
-        raf = window.requestAnimationFrame(step);
+        } catch (err) {
+          // 单帧出错绝不能拖死整个动画循环
+          if (window.console) console.warn("[field]", err);
+        } finally {
+          raf = window.requestAnimationFrame(step);
+        }
       }
 
       function start() {
@@ -378,6 +385,15 @@
       window.addEventListener("load", boot);
       boot();
 
+      // 看门狗：循环意外停掉、或者画布被清空再也画不回来时，自动复活
+      window.setInterval(function () {
+        if (reduce) return;
+        if (!running && inView) {
+          fit();
+          start();
+        }
+      }, 1200);
+
       window.addEventListener(
         "pointermove",
         function (e) {
@@ -412,6 +428,11 @@
       if (window.location.search.indexOf("fielddebug") !== -1) {
         window.__field = { ptr: ptr, cur: cur, stars: stars };
       }
+
+      window.addEventListener("tty:frozen", function (e) {
+        if (e.detail) stop();
+        else start();
+      });
 
       if ("IntersectionObserver" in window) {
         new IntersectionObserver(
