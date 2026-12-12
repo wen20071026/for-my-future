@@ -1788,3 +1788,80 @@ img { max-width: 100%; }
     transform: translateX(-50%);
   }
 }
+
+/* ==========================================================
+   7.0 中文一律不用等宽（第二轮清扫）
+   等宽只留给：编号、日期、英文标签、时钟数字
+   ========================================================== */
+
+/* 天气时钟：城市和天气是中文，走 MiSans；只有秒表保留等宽 */
+.hud {
+  font-family: var(--sans);
+  letter-spacing: 0.01em;
+}
+
+.hud-line {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.hud-time {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+/* 文章元信息：2026-12-12 15:00 · 1 分钟 —— 含中文 */
+.post-meta {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+/* 列表页的「2 篇」 */
+.page-sub {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+}
+
+/* 「全部记录 →」 */
+.section-head .more {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+}
+
+/* 分页：较新 / 较旧 是中文，页码是数字 */
+.pager {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+}
+
+.pager-now {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 文章卡片上的 #标签 */
+.post-card-tags em {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+/* 标签页的胶囊 */
+.chips a {
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.chips .count {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 归档/分类列表里带中文的日期行 */
+.foot-meta { font-family: var(--sans); }
