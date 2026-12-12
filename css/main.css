@@ -1290,7 +1290,7 @@ img { max-width: 100%; }
    ========================================================== */
 :root {
   --spring: cubic-bezier(0.16, 1.03, 0.3, 1);
-  --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
+  --sans: "MiSans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
     "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
 }
 
