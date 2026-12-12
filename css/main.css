@@ -1691,3 +1691,38 @@ img { max-width: 100%; }
   }
   .me-row::after, .me-row:hover::after { transition: none; }
 }
+
+/* ==========================================================
+   5.0 中文不要用等宽字体
+   规则：中文走 MiSans，等宽只留给数字、英文、编号
+   ========================================================== */
+
+/* 关于页顶部那行说明 */
+.me-kicker {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.me-kicker .dot,
+.me-kicker .sep {
+  opacity: 0.55;
+  padding: 0 4px;
+}
+
+/* 胶囊行左侧的中文标签 */
+.me-row dt {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: var(--dim);
+  min-width: 62px;
+}
+
+/* 页脚那行也去掉等宽里的中文 */
+.foot-meta { font-family: var(--sans); letter-spacing: 0.02em; }
