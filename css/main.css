@@ -1726,3 +1726,65 @@ img { max-width: 100%; }
 
 /* 页脚那行也去掉等宽里的中文 */
 .foot-meta { font-family: var(--sans); letter-spacing: 0.02em; }
+
+/* ==========================================================
+   6.0 顶栏右侧：只留一个「暂停/继续动效」的图标按钮
+   去掉 root@localhost —— 一个静态博客没有服务器，别演
+   ========================================================== */
+.topbar-right { gap: 0; }
+
+.motion-toggle {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color 0.12s ease-out,
+    background 0.12s ease-out,
+    border-color 0.12s ease-out,
+    transform 0.12s ease-out;
+}
+
+.motion-toggle:hover {
+  color: var(--fg);
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.09);
+  transform: scale(1.06);
+  transition:
+    color 0.35s var(--ease),
+    background 0.35s var(--ease),
+    border-color 0.35s var(--ease),
+    transform 0.35s var(--ease);
+}
+
+.motion-toggle:active { transform: scale(0.94); }
+
+.motion-toggle .ico { display: block; }
+.motion-toggle .ico-play { display: none; }
+.motion-toggle[aria-pressed="true"] .ico-pause { display: none; }
+.motion-toggle[aria-pressed="true"] .ico-play { display: block; }
+
+.motion-toggle[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: rgba(122, 162, 255, 0.45);
+  background: rgba(122, 162, 255, 0.12);
+}
+
+@media (max-width: 720px) {
+  .motion-toggle { width: 32px; height: 32px; }
+}
+
+/* 桌面端：导航绝对居中，不受左右两侧宽度影响 */
+@media (min-width: 901px) {
+  .capsule {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}

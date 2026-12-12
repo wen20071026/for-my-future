@@ -57,9 +57,18 @@
   </nav>
 
   <div class="topbar-right">
-    <span class="status" title="root@localhost"><i></i>root@localhost</span>
     
-      <button class="freeze" type="button" data-freeze aria-pressed="false">冻结</button>
+      <button
+        class="motion-toggle"
+        type="button"
+        data-freeze
+        aria-pressed="false"
+        aria-label="暂停首屏动效"
+        title="暂停首屏动效"
+      >
+        <svg class="ico ico-pause" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg>
+        <svg class="ico ico-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg>
+      </button>
     
   </div>
 </header>

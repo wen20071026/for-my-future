@@ -20,7 +20,9 @@
     var paintBtn = function () {
       document.body.classList.toggle("frozen", frozen);
       freezeBtn.setAttribute("aria-pressed", frozen ? "true" : "false");
-      freezeBtn.textContent = frozen ? "继续" : "冻结";
+      var label = frozen ? "继续首屏动效" : "暂停首屏动效";
+      freezeBtn.setAttribute("aria-label", label);
+      freezeBtn.setAttribute("title", label);
     };
 
     freezeBtn.addEventListener("click", function () {
