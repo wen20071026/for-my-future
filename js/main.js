@@ -170,10 +170,9 @@
 
   /* ---------- 粒 子 场：可拖动、跟随光标 ---------- */
   var fieldCanvas = document.querySelector("[data-field]");
-  var field = null;
 
   if (fieldCanvas) {
-    field = (function (canvas) {
+    (function (canvas) {
       var ctx = canvas.getContext("2d");
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var W = 0;
@@ -182,15 +181,15 @@
       var running = false;
       var raf = 0;
       var clock = 0;
+      var inView = true;
 
       var ptr = { x: -9999, y: -9999, active: false, down: false };
 
       function build() {
-        // 粒子数量跟面积走，上限 2400，下限 600
         var count = Math.round(Math.min(2800, Math.max(600, (W * H) / 850)));
         parts = [];
 
-        var cols = Math.ceil(Math.sqrt((count * W) / H));
+        var cols = Math.ceil(Math.sqrt((count * W) / Math.max(1, H)));
         var rows = Math.ceil(count / cols);
         var cw = W / cols;
         var ch = H / rows;
@@ -201,7 +200,6 @@
 
             var hx = (i + 0.5) * cw + (Math.random() - 0.5) * cw * 0.95;
             var hy = (k + 0.5) * ch + (Math.random() - 0.5) * ch * 0.95;
-            var t = Math.random();
 
             parts.push({
               hx: hx,
@@ -210,36 +208,50 @@
               y: hy,
               vx: 0,
               vy: 0,
-              // 大小：多数是小点，少数是大点，拉开层次
-              r: 0.45 + Math.pow(Math.random(), 2.4) * 2.1,
-              // 透明度：0.16 ~ 0.95，亮度不一
-              a: 0.16 + Math.random() * 0.8,
-              // 色相：蓝 212 → 紫 268
-              hue: 212 + t * 56,
-              // 少数粒子更亮，当"高光"
-              hot: Math.random() > 0.93,
-              // 每个粒子自己的呼吸相位，不用鼠标也活着
+              r: 0.5 + Math.pow(Math.random(), 2.2) * 2.2,
+              a: 0.22 + Math.random() * 0.74,
+              hue: 210 + Math.random() * 58,
+              hot: Math.random() > 0.9,
               ph: Math.random() * 6.283
             });
           }
         }
       }
 
-      function resize() {
+      function fit() {
         var rect = canvas.getBoundingClientRect();
+        if (rect.width < 40 || rect.height < 40) return false;
+        if (Math.abs(rect.width - W) < 2 && Math.abs(rect.height - H) < 2 && parts.length) return true;
+
         W = rect.width;
         H = rect.height;
         canvas.width = Math.round(W * dpr);
         canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         build();
+        return true;
+      }
+
+      function paintStatic() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "lighter";
+        for (var n = 0; n < parts.length; n++) {
+          var q = parts[n];
+          ctx.beginPath();
+          ctx.arc(q.hx, q.hy, q.r, 0, 6.2832);
+          ctx.fillStyle =
+            "hsla(" + q.hue.toFixed(0) + ", 90%, 70%, " + (q.a * 0.8).toFixed(3) + ")";
+          ctx.fill();
+        }
+        ctx.globalCompositeOperation = "source-over";
       }
 
       function step() {
+        if (!running) return;
         clock += 0.016;
 
         var radius = ptr.down ? 320 : 200;
-        var force = ptr.down ? 0.85 : 0.34;
+        var force = ptr.down ? 0.9 : 0.38;
         var r2 = radius * radius;
 
         ctx.clearRect(0, 0, W, H);
@@ -256,34 +268,31 @@
             if (d2 < r2) {
               var d = Math.sqrt(d2) || 1;
               var f = (1 - d / radius) * force;
-              // 向心 + 一点点切向，做出"被卷进去"的感觉
               p.vx += (dx / d) * f - (dy / d) * f * 0.45;
               p.vy += (dy / d) * f + (dx / d) * f * 0.45;
             }
           }
 
-          // 回位弹簧
           p.vx += (p.hx - p.x) * 0.0055;
           p.vy += (p.hy - p.y) * 0.0055;
-
           p.vx *= 0.935;
           p.vy *= 0.935;
           p.x += p.vx;
           p.y += p.vy;
 
-          // 静止时的轻微漂浮
           var floatY = Math.sin(clock * 0.6 + p.ph) * 0.35;
-
           var speed = Math.min(1, (Math.abs(p.vx) + Math.abs(p.vy)) * 0.16);
-          var alpha = Math.min(1, p.a * (0.72 + speed * 0.9));
+          var alpha = Math.min(1, p.a * (0.78 + speed * 0.9));
 
           ctx.beginPath();
           ctx.arc(p.x, p.y + floatY, p.r * (1 + speed * 0.35), 0, 6.2832);
 
           if (p.hot) {
-            ctx.fillStyle = "hsla(" + p.hue.toFixed(0) + ", 100%, 82%, " + alpha.toFixed(3) + ")";
+            ctx.fillStyle =
+              "hsla(" + p.hue.toFixed(0) + ", 100%, 84%, " + alpha.toFixed(3) + ")";
           } else {
-            ctx.fillStyle = "hsla(" + p.hue.toFixed(0) + ", 88%, " + (58 + speed * 18).toFixed(0) + "%, " + alpha.toFixed(3) + ")";
+            ctx.fillStyle =
+              "hsla(" + p.hue.toFixed(0) + ", 90%, " + (62 + speed * 16).toFixed(0) + "%, " + alpha.toFixed(3) + ")";
           }
 
           ctx.fill();
@@ -294,7 +303,7 @@
       }
 
       function start() {
-        if (running) return;
+        if (running || !inView) return;
         running = true;
         raf = window.requestAnimationFrame(step);
       }
@@ -305,12 +314,32 @@
         raf = 0;
       }
 
-      resize();
-      window.addEventListener("resize", function () {
-        resize();
-      });
+      function boot() {
+        if (!fit()) {
+          window.requestAnimationFrame(boot);
+          return;
+        }
+        if (reduce) {
+          paintStatic();
+          return;
+        }
+        start();
+      }
 
-      // 指针：进入才生效，离开就松手回位
+      // 尺寸会变的场景（字体加载、窗口缩放、手机转屏）全部重建
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(function () {
+          if (fit() && !running && !reduce) start();
+        }).observe(canvas);
+      } else {
+        window.addEventListener("resize", function () {
+          if (fit() && !running && !reduce) start();
+        });
+      }
+
+      window.addEventListener("load", boot);
+      boot();
+
       window.addEventListener(
         "pointermove",
         function (e) {
@@ -331,47 +360,29 @@
       window.addEventListener("pointerdown", function () {
         ptr.down = true;
       });
-
       window.addEventListener("pointerup", function () {
         ptr.down = false;
       });
-
       window.addEventListener("pointercancel", function () {
         ptr.down = false;
       });
-
       document.addEventListener("pointerleave", function () {
         ptr.active = false;
       });
 
-      if (reduce) {
-        // 不做动画，画一帧静态的
-        ctx.clearRect(0, 0, W, H);
-        ctx.globalCompositeOperation = "lighter";
-        for (var n = 0; n < parts.length; n++) {
-          var q = parts[n];
-          ctx.beginPath();
-          ctx.arc(q.hx, q.hy, q.r, 0, 6.2832);
-          ctx.fillStyle = "hsla(" + q.hue.toFixed(0) + ", 88%, 68%, " + (q.a * 0.7).toFixed(3) + ")";
-          ctx.fill();
-        }
-        ctx.globalCompositeOperation = "source-over";
-      } else if ("IntersectionObserver" in window) {
-        var fio = new IntersectionObserver(
+      // 滚出视口就停，回来再开
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(
           function (entries) {
             entries.forEach(function (en) {
-              if (en.isIntersecting) start();
+              inView = en.isIntersecting;
+              if (inView) start();
               else stop();
             });
           },
           { threshold: 0 }
-        );
-        fio.observe(canvas);
-      } else {
-        start();
+        ).observe(canvas);
       }
-
-      return {};
     })(fieldCanvas);
   }
 
