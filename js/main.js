@@ -168,7 +168,7 @@
   }
 
 
-  /* ---------- 星场：清晰的小亮星 + 光标附近聚拢 ---------- */
+  /* ---------- 星场：绘制时朝光标偏移，天然稳定 ---------- */
   var fieldCanvas = document.querySelector("[data-field]");
 
   if (fieldCanvas) {
@@ -182,13 +182,17 @@
       var raf = 0;
       var clock = 0;
       var inView = true;
-
-      var ptr = { x: -9999, y: -9999, active: false, down: false };
-
       var TAU = 6.2832;
 
+      // 真实光标
+      var ptr = { x: -9999, y: -9999, active: false, down: false };
+      // 平滑后的光标（绘制用）
+      var cur = { x: -9999, y: -9999, w: 0 };
+      // 光标影响权重：0 无影响 → 1 完全生效
+      var influence = 0;
+
       function build() {
-        var count = Math.round(Math.min(2600, Math.max(520, (W * H) / 900)));
+        var count = Math.round(Math.min(4200, Math.max(600, (W * H) / 450)));
         stars = [];
 
         var cols = Math.ceil(Math.sqrt((count * W) / Math.max(1, H)));
@@ -207,20 +211,16 @@
             stars.push({
               hx: hx,
               hy: hy,
-              x: hx,
-              y: hy,
-              vx: 0,
-              vy: 0,
-              // 半径：最小 0.9px，保证不糊
               r: 0.9 + Math.pow(Math.random(), 2.1) * 1.8,
-              // 亮度下限拉到 0.55，绝不会有"看不见的星星"
               a: 0.55 + Math.random() * 0.45,
               hue: 208 + Math.random() * 60,
-              // 三档星等：普通 / 亮 / 高光
               hot: tier > 0.94,
               bright: tier > 0.72 && tier <= 0.94,
               ph: Math.random() * TAU,
-              tw: 0.8 + Math.random() * 1.6
+              tw: 0.8 + Math.random() * 1.6,
+              dx: 0,
+              dy: 0,
+              g: 0
             });
           }
         }
@@ -240,25 +240,20 @@
         return true;
       }
 
-      function drawStar(s, alpha, radius) {
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, radius, 0, TAU);
-
-        if (s.hot) {
-          ctx.fillStyle = "hsla(" + s.hue.toFixed(0) + ", 100%, 94%, " + alpha + ")";
-        } else if (s.bright) {
-          ctx.fillStyle = "hsla(" + s.hue.toFixed(0) + ", 96%, 82%, " + alpha + ")";
-        } else {
-          ctx.fillStyle = "hsla(" + s.hue.toFixed(0) + ", 90%, 70%, " + alpha + ")";
-        }
-
-        ctx.fill();
+      function colourOf(s, alpha) {
+        if (s.hot) return "hsla(" + s.hue.toFixed(0) + ", 100%, 94%, " + alpha + ")";
+        if (s.bright) return "hsla(" + s.hue.toFixed(0) + ", 96%, 82%, " + alpha + ")";
+        return "hsla(" + s.hue.toFixed(0) + ", 90%, 70%, " + alpha + ")";
       }
 
       function paintStatic() {
         ctx.clearRect(0, 0, W, H);
         for (var n = 0; n < stars.length; n++) {
-          drawStar(stars[n], stars[n].a.toFixed(2), stars[n].r);
+          var s = stars[n];
+          ctx.beginPath();
+          ctx.arc(s.hx, s.hy, s.r, 0, TAU);
+          ctx.fillStyle = colourOf(s, s.a.toFixed(2));
+          ctx.fill();
         }
       }
 
@@ -266,61 +261,79 @@
         if (!running) return;
         clock += 0.016;
 
-        // 只影响光标附近，半径很克制
-        var radius = ptr.down ? 175 : 130;
-        var force = ptr.down ? 1.65 : 1.05;
+        // 光标平滑跟随 + 影响权重渐变
+        if (ptr.active) {
+          if (cur.w < 0.02) {
+            cur.x = ptr.x;
+            cur.y = ptr.y;
+          }
+          cur.x += (ptr.x - cur.x) * 0.16;
+          cur.y += (ptr.y - cur.y) * 0.16;
+          influence += (1 - influence) * 0.09;
+        } else {
+          influence *= 0.92;
+        }
+
+        var radius = ptr.down ? 240 : 190;
         var r2 = radius * radius;
 
         ctx.clearRect(0, 0, W, H);
 
         for (var i = 0; i < stars.length; i++) {
           var s = stars[i];
+          var drawX = s.hx + s.dx;
+          var drawY = s.hy + s.dy;
+          var targetPull = 0;
 
-          if (ptr.active) {
-            var dx = ptr.x - s.x;
-            var dy = ptr.y - s.y;
-            var d2 = dx * dx + dy * dy;
+          if (influence > 0.01) {
+            var ddx = cur.x - s.hx;
+            var ddy = cur.y - s.hy;
+            var d2 = ddx * ddx + ddy * ddy;
 
             if (d2 < r2) {
               var d = Math.sqrt(d2) || 1;
-              // 二次衰减：越靠外越弱，所以是"附近被卷进来"，不是"全域被吸走"
-              var fall = Math.pow(1 - d / radius, 1.45);
-              var f = fall * force;
+              var t = 1 - d / radius;          // 0 边缘 → 1 正中
+              var pull = t * t * 0.95 * influence;
 
-              // 太靠近中心时反推一点，聚成一个星团而不是一个点
-              var push = d < 16 ? -0.55 : 1;
+              // 直接朝光标"瞬移"一段；因为每帧都基于 home 计算，
+              // 不会累积误差，也不会被甩飞。
+              targetPull = pull;
 
-              s.vx += (dx / d) * f * push - (dy / d) * f * 0.32;
-              s.vy += (dy / d) * f * push + (dx / d) * f * 0.32;
+              var tx = s.hx + ddx * pull;
+              var ty = s.hy + ddy * pull;
 
-              // 聚拢时提亮
-              s.glow = Math.min(1, (s.glow || 0) + fall * 0.18);
+              // 环绕：给一点切向偏移，聚成一个小旋涡
+              var tang = t * 34 * influence;
+              tx += (-ddy / d) * tang;
+              ty += (ddx / d) * tang;
+
+              s.dx += (tx - s.hx - s.dx) * 0.22;
+              s.dy += (ty - s.hy - s.dy) * 0.22;
+
+              drawX = s.hx + s.dx;
+              drawY = s.hy + s.dy;
             }
           }
 
-          s.glow = (s.glow || 0) * 0.94;
+          // 离开影响范围后弹回原位
+          s.dx *= 0.9;
+          s.dy *= 0.9;
+          s.g += (targetPull - s.g) * 0.15;
 
-          // 回位
-          s.vx += (s.hx - s.x) * 0.0042;
-          s.vy += (s.hy - s.y) * 0.0042;
-          s.vx *= 0.93;
-          s.vy *= 0.93;
-          s.x += s.vx;
-          s.y += s.vy;
-
-          // 闪烁：幅度小，但不会低于亮度下限
           var tw = 0.88 + Math.sin(clock * s.tw + s.ph) * 0.12;
-          var alpha = Math.min(1, s.a * tw + s.glow * 0.35);
-          var radiusPx = s.r * (1 + s.glow * 0.35);
+          var alpha = Math.min(1, s.a * tw + s.g * 0.5);
+          var radiusPx = s.r * (1 + s.g * 0.5);
 
-          drawStar(s, alpha.toFixed(3), radiusPx);
+          ctx.beginPath();
+          ctx.arc(drawX, drawY, radiusPx, 0, TAU);
+          ctx.fillStyle = colourOf(s, alpha.toFixed(3));
+          ctx.fill();
 
-          // 高光星带一圈很小的光晕（仍然很实，不糊）
           if (s.hot) {
             ctx.beginPath();
-            ctx.arc(s.x, s.y, radiusPx * 2.6, 0, TAU);
+            ctx.arc(drawX, drawY, radiusPx * 2.6, 0, TAU);
             ctx.fillStyle =
-              "hsla(" + s.hue.toFixed(0) + ", 100%, 88%, " + (0.1 + s.glow * 0.12).toFixed(3) + ")";
+              "hsla(" + s.hue.toFixed(0) + ", 100%, 88%, " + (0.1 + s.g * 0.14).toFixed(3) + ")";
             ctx.fill();
           }
         }
@@ -394,6 +407,11 @@
       document.addEventListener("pointerleave", function () {
         ptr.active = false;
       });
+
+      // 调试钩子（只在带 ?fielddebug 时启用，不影响线上）
+      if (window.location.search.indexOf("fielddebug") !== -1) {
+        window.__field = { ptr: ptr, cur: cur, stars: stars };
+      }
 
       if ("IntersectionObserver" in window) {
         new IntersectionObserver(
