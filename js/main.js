@@ -184,6 +184,8 @@
       var clock = 0;
       var inView = true;
       var TAU = 6.2832;
+      var frames = 0;
+      var lastCheck = 0;
 
       // 真实光标
       var ptr = { x: -9999, y: -9999, active: false, down: false };
@@ -192,8 +194,10 @@
       // 光标影响权重：0 无影响 → 1 完全生效
       var influence = 0;
 
+      var budget = 1; // <1 时自动减星，保证帧率
+
       function build() {
-        var count = Math.round(Math.min(4200, Math.max(600, (W * H) / 450)));
+        var count = Math.round(Math.min(2600, Math.max(500, ((W * H) / 700) * budget)));
         stars = [];
 
         var cols = Math.ceil(Math.sqrt((count * W) / Math.max(1, H)));
@@ -234,9 +238,16 @@
 
         W = rect.width;
         H = rect.height;
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // 关键：限制画布总像素。2560x1600 的屏配上 dpr=2 会得到 5000x3200
+        // 的缓冲区，光 clearRect 就要几毫秒，帧根本画不完 —— 表现就是闪黑。
+        var MAX_PX = 2600000;
+        var scale = Math.min(dpr, Math.sqrt(MAX_PX / Math.max(1, W * H)));
+        scale = Math.max(0.7, scale);
+
+        canvas.width = Math.round(W * scale);
+        canvas.height = Math.round(H * scale);
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
         build();
         return true;
       }
@@ -340,6 +351,19 @@
           }
         }
 
+          // 自适应：连续慢帧就减少星星，保证画面不卡
+          frames++;
+          var nowMs = window.performance ? performance.now() : Date.now();
+          if (lastCheck === 0) lastCheck = nowMs;
+          if (nowMs - lastCheck > 1500) {
+            var fps = (frames * 1000) / (nowMs - lastCheck);
+            if (fps < 40 && stars.length > 900) {
+              budget = Math.max(0.35, budget * 0.75);
+              build();
+            }
+            frames = 0;
+            lastCheck = nowMs;
+          }
         } catch (err) {
           // 单帧出错绝不能拖死整个动画循环
           if (window.console) console.warn("[field]", err);
