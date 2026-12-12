@@ -1284,3 +1284,188 @@ img { max-width: 100%; }
     radial-gradient(closest-side at 70% 40%, rgba(187, 140, 255, 0.12), transparent 70%);
   filter: blur(20px);
 }
+
+/* ==========================================================
+   3.0 关于页：长胶囊信息条 + 逐条罗列动效
+   ========================================================== */
+:root { --spring: cubic-bezier(0.16, 1.03, 0.3, 1); }
+
+.me-name em {
+  font-style: normal;
+  background: linear-gradient(100deg, var(--accent) 0%, var(--accent-2) 72%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.me-rows {
+  margin: 42px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.me-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 66px;
+  padding: 0 28px 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-soft);
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+  overflow: hidden;
+  transition:
+    border-color 0.55s var(--ease),
+    transform 0.55s var(--ease),
+    background 0.55s var(--ease);
+}
+
+/* 悬停时有一道光扫过去 */
+.me-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 18%,
+    rgba(122, 162, 255, 0.14) 46%,
+    transparent 68%
+  );
+  transform: translateX(-130%);
+  transition: transform 1s var(--ease);
+}
+
+.me-row:hover::after { transform: translateX(130%); }
+
+.me-row:hover {
+  border-color: rgba(122, 162, 255, 0.36);
+  transform: translateX(7px);
+}
+
+.me-idx {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, 0.035);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+  transition:
+    color 0.45s var(--ease),
+    background 0.45s var(--ease),
+    border-color 0.45s var(--ease),
+    transform 0.45s var(--ease);
+}
+
+.me-row:hover .me-idx {
+  color: #0a0f1d;
+  border-color: transparent;
+  background: linear-gradient(140deg, var(--accent), var(--accent-2));
+  transform: rotate(-8deg) scale(1.05);
+}
+
+.me-row dt {
+  flex: 0 0 auto;
+  min-width: 76px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.me-lead {
+  flex: 1 1 auto;
+  height: 1px;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 3px, transparent 3px 10px);
+  background-size: 10px 1px;
+  opacity: 0.75;
+}
+
+.me-row dd {
+  margin: 0;
+  flex: 0 0 auto;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+/* ---------- 逐条罗列：位移 + 收窄裁切 + 弹性缓动 ---------- */
+.js .me-row {
+  opacity: 0;
+  transform: translateY(34px) scale(0.965);
+  transition:
+    opacity 0.7s var(--ease),
+    transform 0.85s var(--spring);
+  transition-delay: calc(var(--i, 0) * 85ms);
+}
+
+.me-rows.in .me-row {
+  opacity: 1;
+  transform: none;
+}
+
+/* 每条落位时，有一道光从左边扫到右边 */
+.js .me-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.11) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  opacity: 0;
+}
+
+.me-rows.in .me-row::before {
+  animation: rowSheen 1.05s var(--ease) forwards;
+  animation-delay: calc(var(--i, 0) * 85ms + 140ms);
+}
+
+@keyframes rowSheen {
+  0% { transform: translateX(-120%); opacity: 0; }
+  18% { opacity: 1; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
+
+@media (max-width: 720px) {
+  .me-rows { margin-top: 30px; gap: 10px; }
+  .me-row { height: auto; min-height: 58px; padding: 14px 18px; gap: 12px; }
+  .me-idx { display: none; }
+  .me-lead { display: none; }
+  .me-row dt { min-width: auto; }
+  .me-row dd {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: auto;
+    text-align: right;
+    font-size: 13.5px;
+    line-height: 1.5;
+    max-width: 66%;
+    overflow-wrap: anywhere;
+  }
+  .me-row dt { flex: 0 0 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .me-row {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .me-rows.in .me-row::before { animation: none; opacity: 0; }
+}

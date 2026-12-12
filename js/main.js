@@ -139,6 +139,32 @@
     }, 600);
   }
 
+  /* ---------- 4.5 关于页：长胶囊逐条罗列 ---------- */
+  var rows = document.querySelector("[data-rows]");
+  if (rows) {
+    if ("IntersectionObserver" in window) {
+      var rio = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              rows.classList.add("in");
+              rio.disconnect();
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      rio.observe(rows);
+    } else {
+      rows.classList.add("in");
+    }
+
+    /* 兜底：1 秒内必须开始罗列 */
+    window.setTimeout(function () {
+      rows.classList.add("in");
+    }, 1000);
+  }
+
   /* ---------- 5. 指针倾斜 + 光斑 ---------- */
   var hero = document.querySelector(".hero");
   var stream = document.querySelector(".stream");
