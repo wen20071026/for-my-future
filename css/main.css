@@ -89,7 +89,9 @@ img { max-width: 100%; }
 .brand-mark {
   display: inline-grid;
   place-items: center;
-  width: 30px;
+  width: auto;
+  min-width: 30px;
+  padding: 0 9px;
   height: 30px;
   border-radius: 9px;
   font-family: var(--mono);
