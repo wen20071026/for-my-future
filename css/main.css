@@ -2071,3 +2071,73 @@ img { max-width: 100%; }
 .foot-stats .dot { opacity: 0.4; }
 
 .foot-meta { font-size: 11.5px; color: var(--dim); }
+
+/* ==========================================================
+   11.0 自定义光标：小圆点 + 延迟跟随的圆环
+   只在有精确指针的设备上启用；触屏和 reduce-motion 保持系统光标
+   ========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor * { cursor: none; }
+
+  /* 输入框保留原生 I 型光标 —— 不然打字时完全不知道插在哪 */
+  html.has-cursor input,
+  html.has-cursor textarea { cursor: text; }
+}
+
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(122, 162, 255, 0.9);
+}
+
+.cursor-ring {
+  z-index: 9997;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  transition:
+    width 0.28s var(--ease),
+    height 0.28s var(--ease),
+    margin 0.28s var(--ease),
+    border-color 0.28s var(--ease),
+    background 0.28s var(--ease),
+    opacity 0.25s ease-out;
+}
+
+/* 悬停在可点元素上：环张开，点不变 */
+.cursor-ring.is-hot {
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border-color: rgba(122, 162, 255, 0.75);
+  background: rgba(122, 162, 255, 0.1);
+}
+
+/* 按下时整体收缩，给一点触感 */
+html.is-pressing .cursor-ring {
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
+html.is-pressing .cursor-dot { transform-origin: center; }

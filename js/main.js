@@ -302,4 +302,75 @@
       });
     }
   }
+
+  /* ---------- 9. 自定义光标 ---------- */
+  var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  if (fine && !reduce) {
+    var dot = document.createElement("div");
+    dot.className = "cursor-dot";
+    var ring = document.createElement("div");
+    ring.className = "cursor-ring";
+    document.body.appendChild(ring);
+    document.body.appendChild(dot);
+    document.documentElement.classList.add("has-cursor");
+
+    var mx = window.innerWidth / 2;
+    var my = window.innerHeight / 2;
+    var rx = mx;
+    var ry = my;
+    var shown = false;
+
+    var show = function () {
+      if (shown) return;
+      shown = true;
+      dot.style.opacity = "1";
+      ring.style.opacity = "1";
+    };
+
+    window.addEventListener(
+      "pointermove",
+      function (e) {
+        mx = e.clientX;
+        my = e.clientY;
+        dot.style.transform = "translate3d(" + mx + "px," + my + "px,0)";
+        show();
+
+        var t = e.target;
+        var hot =
+          t &&
+          t.closest &&
+          t.closest("a, button, .pill, .me-row, .post-card, .capsule-item, .motion-toggle, .link-btn, .card a");
+        ring.classList.toggle("is-hot", !!hot);
+      },
+      { passive: true }
+    );
+
+    (function follow() {
+      rx += (mx - rx) * 0.18;
+      ry += (my - ry) * 0.18;
+      ring.style.transform = "translate3d(" + rx + "px," + ry + "px,0)";
+      window.requestAnimationFrame(follow);
+    })();
+
+    window.addEventListener("pointerdown", function () {
+      document.documentElement.classList.add("is-pressing");
+    });
+
+    window.addEventListener("pointerup", function () {
+      document.documentElement.classList.remove("is-pressing");
+    });
+
+    document.addEventListener("pointerleave", function () {
+      dot.style.opacity = "0";
+      ring.style.opacity = "0";
+      shown = false;
+    });
+
+    window.addEventListener("blur", function () {
+      dot.style.opacity = "0";
+      ring.style.opacity = "0";
+      shown = false;
+    });
+  }
 })();
