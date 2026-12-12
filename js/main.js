@@ -206,84 +206,39 @@
     });
   }
 
-  /* ---------- 6. 点击粒子 ---------- */
+  /* ---------- 6. 点击水波 ---------- */
   if (!reduce) {
-    var canvas = document.createElement("canvas");
-    canvas.className = "fx-canvas";
-    document.body.appendChild(canvas);
-    var ctx = canvas.getContext("2d");
-    var parts = [];
-    var dpr = window.devicePixelRatio || 1;
-    var drawing = false;
-
-    var resize = function () {
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
-      canvas.style.width = window.innerWidth + "px";
-      canvas.style.height = window.innerHeight + "px";
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    var COLORS = ["#7aa2ff", "#bb8cff", "#ffffff", "#8fd3ff"];
-
-    var burst = function (x, y) {
-      for (var i = 0; i < 16; i++) {
-        var a = (Math.PI * 2 * i) / 16 + Math.random() * 0.5;
-        var v = 1.6 + Math.random() * 3.2;
-        parts.push({
-          x: x,
-          y: y,
-          vx: Math.cos(a) * v,
-          vy: Math.sin(a) * v - 0.6,
-          life: 1,
-          size: 1.4 + Math.random() * 2.2,
-          color: COLORS[(Math.random() * COLORS.length) | 0]
-        });
-      }
-      if (!drawing) {
-        drawing = true;
-        window.requestAnimationFrame(step);
-      }
-    };
-
-    var step = function () {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
-      for (var i = parts.length - 1; i >= 0; i--) {
-        var p = parts[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.12;
-        p.vx *= 0.97;
-        p.vy *= 0.97;
-        p.life -= 0.028;
-
-        if (p.life <= 0) {
-          parts.splice(i, 1);
-          continue;
-        }
-
-        ctx.globalAlpha = Math.max(p.life, 0);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.globalAlpha = 1;
-
-      if (parts.length) {
-        window.requestAnimationFrame(step);
-      } else {
-        drawing = false;
-        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      }
-    };
-
     window.addEventListener("pointerdown", function (e) {
-      burst(e.clientX, e.clientY);
+      var ring = document.createElement("span");
+      ring.className = "ripple";
+      ring.style.left = e.clientX + "px";
+      ring.style.top = e.clientY + "px";
+      document.body.appendChild(ring);
+
+      var ring2 = document.createElement("span");
+      ring2.className = "ripple late";
+      ring2.style.left = e.clientX + "px";
+      ring2.style.top = e.clientY + "px";
+      document.body.appendChild(ring2);
+
+      window.setTimeout(function () {
+        if (ring.parentNode) ring.parentNode.removeChild(ring);
+        if (ring2.parentNode) ring2.parentNode.removeChild(ring2);
+      }, 1200);
     });
+  }
+
+  /* ---------- 7. 图流离开视口就暂停 ---------- */
+  var heroBox = document.querySelector(".hero");
+  if (heroBox && "IntersectionObserver" in window) {
+    var heroIO = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          heroBox.classList.toggle("offstage", !entry.isIntersecting);
+        });
+      },
+      { threshold: 0 }
+    );
+    heroIO.observe(heroBox);
   }
 })();
