@@ -110,6 +110,32 @@
     }
   }
 
+  /* ---------- 2.5 关于页：长胶囊逐条罗列 ---------- */
+  var rows = document.querySelector("[data-rows]");
+  if (rows) {
+    if ("IntersectionObserver" in window) {
+      var rowsIO = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              rows.classList.add("in");
+              rowsIO.disconnect();
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      rowsIO.observe(rows);
+    } else {
+      rows.classList.add("in");
+    }
+
+    // 兜底：1 秒内必须开始罗列
+    window.setTimeout(function () {
+      rows.classList.add("in");
+    }, 1000);
+  }
+
   /* ---------- 3. 滚动入场 ---------- */
   var reveals = document.querySelectorAll(".reveal");
   if (reveals.length) {
