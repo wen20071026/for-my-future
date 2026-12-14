@@ -10,6 +10,34 @@
   var reduce =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ---------- 0. 暂停首屏动效 ---------- */
+  var freezeBtn = document.querySelector("[data-freeze]");
+  if (freezeBtn) {
+    var KEY = "tty:frozen";
+    var frozen = false;
+    try {
+      frozen = window.sessionStorage.getItem(KEY) === "1";
+    } catch (e) {}
+
+    var paintBtn = function () {
+      document.body.classList.toggle("frozen", frozen);
+      freezeBtn.setAttribute("aria-pressed", frozen ? "true" : "false");
+      var label = frozen ? "继续首屏动效" : "暂停首屏动效";
+      freezeBtn.setAttribute("aria-label", label);
+      freezeBtn.setAttribute("title", label);
+    };
+
+    freezeBtn.addEventListener("click", function () {
+      frozen = !frozen;
+      try {
+        window.sessionStorage.setItem(KEY, frozen ? "1" : "0");
+      } catch (e) {}
+      paintBtn();
+    });
+
+    paintBtn();
+  }
+
   /* ---------- 1. 时钟 ---------- */
   var clockEl = document.querySelector("[data-clock]");
   if (clockEl) {

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 375" width="600" height="375"><rect width="600" height="375" fill="url(#bg8)"/><defs>
+<linearGradient id="bg8" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0%" stop-color="#0d1229"/>
+  <stop offset="100%" stop-color="#233a78"/>
+</linearGradient>
+<radialGradient id="orb8" cx="50%" cy="50%" r="50%">
+  <stop offset="0%" stop-color="#8fb4ff" stop-opacity="0.95"/>
+  <stop offset="60%" stop-color="#8fb4ff" stop-opacity="0.28"/>
+  <stop offset="100%" stop-color="#8fb4ff" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="bar8" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0%" stop-color="#e0e9ff" stop-opacity="0.9"/>
+  <stop offset="100%" stop-color="#8fb4ff" stop-opacity="0.15"/>
+</linearGradient>
+</defs><circle cx="300" cy="190" r="190" fill="url(#orb8)"/><path d="M 128.8 244.4 A 180 180 0 0 1 471.2 244.4" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.6" stroke-linecap="round"/><path d="M 189.6 241.3 A 125 125 0 0 1 410.4 241.3" fill="none" stroke="#ffffff" stroke-opacity="0.62" stroke-width="1.5" stroke-linecap="round"/><path d="M 244.8 256.9 A 70 70 0 0 1 355.2 256.9" fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.5" stroke-linecap="round"/></svg>
